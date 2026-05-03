@@ -74,7 +74,7 @@ class OkxSpider(scrapy.Spider):
 
         arc_ls = res_json["appContext"]["initialProps"]["sectionData"]["articleList"]
 
-        for item in arc_ls["items"]:
+        for item in arc_ls["list"]:
             data = {
                 "news_id": item["id"],
                 "title": item["title"],
@@ -82,17 +82,13 @@ class OkxSpider(scrapy.Spider):
                 "url": "https://www.okx.com/help/" + item["slug"],
                 "category_str": params["cat_str"],
                 "exchange": self.name,
-                "announced_at_timestamp": int(
-                    datetime.timestamp(
-                        datetime.strptime(item["createdAt"], "%Y-%m-%dT%H:%M:%S.%fZ")
-                    )
-                ),
+                "announced_at_timestamp": item["publishTime"] // 1000,
                 "timestamp": int(time.time()),
             }
 
             yield data
 
-        max_page = math.ceil(arc_ls["total"] / arc_ls["limit"])
+        max_page = math.ceil(arc_ls["total"] / arc_ls["pageSize"])
 
         if (max_page > params["page"]) and (
             params["page"] < self.settings.get("MAX_PAGE")
